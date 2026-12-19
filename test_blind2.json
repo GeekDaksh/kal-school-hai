@@ -1,0 +1,22 @@
+[
+  {"id": "b2-01", "text": "कार्यालय जिला बेसिक शिक्षा अधिकारी, मुरादाबाद\nपत्र संख्या/बे.शि./2214-18/2026-27   दिनांक 20.12.2026\nसमस्त प्रधानाध्यापक\nजिलाधिकारी महोदय के आदेश के क्रम में शीतलहर के कारण कक्षा 1 से 8 तक के\nसमस्त विद्यालय दिनांक 21.12.2026 को बन्द रहेंगे।",
+   "expect": {"district": "moradabad", "action": "closed", "class_min": 1, "class_max": 8, "dates": ["2026-12-21"]}},
+  {"id": "b2-02", "text": "OFFICE OF THE DEPUTY COMMISSIONER, FARIDABAD\nNo. 3321/MA dated 02.01.2027\nORDER\nDue to the prevailing cold wave, all government and private schools\nfrom Nursery to Class 5 will remain closed from 03.01.2027 to 06.01.2027.",
+   "expect": {"district": "faridabad", "action": "closed", "class_min": 0, "class_max": 5, "dates": ["2027-01-03", "2027-01-06"]}},
+  {"id": "b2-03", "text": "आदेश\nझाँसी जनपद में घने कोहरे को दृष्टिगत रखते हुए दिनांक 23.12.2026 से\n31.12.2026 तक कक्षा 1 से 12 तक के विद्यालय प्रातः 10:00 बजे से\nअपराह्न 3:00 बजे तक संचालित किये जायेंगे।",
+   "expect": {"district": "jhansi", "action": "timing", "class_min": 1, "class_max": 12, "dates": ["2026-12-23", "2026-12-31"], "timing": "10:00-3:00"}},
+  {"id": "b2-04", "text": "District Magistrate Ayodhya\nRef: DM/Edu/2026/913 Date: 27/12/2026\nAll schools of classes 1 to 8 shall remain closed till 31/12/2026 due to severe cold.",
+   "expect": {"district": "ayodhya", "action": "closed", "class_min": 1, "class_max": 8, "dates": ["2026-12-31"]}},
+  {"id": "b2-05", "text": "गौतमबुद्धनगर\nशीत लहर के दृष्टिगत नर्सरी से कक्षा 8 तक के सभी विद्यालय 08 जनवरी 2027 एवं 09 जनवरी 2027 को बंद रहेंगे।",
+   "expect": {"district": "gautam buddh nagar", "action": "closed", "class_min": 0, "class_max": 8, "dates": ["2027-01-08", "2027-01-09"]}},
+  {"id": "b2-06", "text": "Directorate of Education, Govt. of NCT of Delhi\nCircular No. DE.23(1)/2026/442 dated 28.12.2026\nThe winter break for students of Classes Nursery to 12 shall be from 01.01.2027 to 15.01.2027.",
+   "expect": {"district": "delhi", "action": "closed", "class_min": 0, "class_max": 12, "dates": ["2027-01-01", "2027-01-15"]}},
+  {"id": "b2-07", "text": "कार्यालय जिलाधिकारी पीलीभीत\nदिनांक 22.12.2026\nजनपद में कक्षा 1 से 8 तक के विद्यालयों का समय दिनांक 23.12.2026 से प्रातः 10 बजे से अपराह्न 3 बजे तक रहेगा।",
+   "expect": {"district": "pilibhit", "action": "timing", "class_min": 1, "class_max": 8, "dates": ["2026-12-23"], "timing": "10-3"}},
+  {"id": "b2-08", "text": "Patna DM order no. 66 dated 25.12.2026: Classes up to 8 in all schools will remain suspended till 30.12.2026.",
+   "expect": {"district": "patna", "action": "closed", "class_min": 0, "class_max": 8, "dates": ["2026-12-30"]}},
+  {"id": "b2-09", "text": "मथुरा। जिलाधिकारी के आदेशानुसार दिनांक 05.01.2027 को कक्षा 9 से 12 तक के समस्त विद्यालयों में अवकाश रहेगा।",
+   "expect": {"district": "mathura", "action": "closed", "class_min": 9, "class_max": 12, "dates": ["2027-01-05"]}},
+  {"id": "b2-10", "text": "Office of the Collector, Jaipur\nOrder No. F.12/Edu/2027 dated 04.01.2027\nHoliday declared for students of Class 1 to Class 5 on 05.01.2027.",
+   "expect": {"district": "jaipur", "action": "closed", "class_min": 1, "class_max": 5, "dates": ["2027-01-05"]}}
+]

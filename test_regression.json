@@ -1,0 +1,8 @@
+[
+  {"id": "rg-01", "text": "कार्यालय जिलाधिकारी, लखनऊ\nपत्रांक: 1427/शिक्षा/2026          दिनांक: 19.12.2026\nशीतलहर एवं घने कोहरे के दृष्टिगत जनपद के समस्त परिषदीय, मान्यता प्राप्त, सीबीएसई एवं आईसीएसई विद्यालयों में नर्सरी से कक्षा 8 तक का शिक्षण कार्य दिनांक 21.12.2026 से 24.12.2026 तक स्थगित रहेगा। कक्षा 9 से 12 यथावत संचालित होंगी।",
+   "expect": {"district": "lucknow", "action": "closed", "class_min": 0, "class_max": 8, "dates": ["2026-12-21", "2026-12-24"]}},
+  {"id": "rg-02", "text": "Office of the District Magistrate, Meerut. Letter No. 552/Edu dated 26.12.2026. In view of dense fog, schools from Classes 1 to 8 shall remain closed on 28.12.2026 and 29.12.2026.",
+   "expect": {"district": "meerut", "action": "closed", "class_min": 1, "class_max": 8, "dates": ["2026-12-28", "2026-12-29"]}},
+  {"id": "rg-03", "text": "आदेश संख्या 88/2026 दिनांक 14.01.2027 — कानपुर नगर में कक्षा 1 से 5 तक के विद्यालय दिनांक 16.01.2027 को बंद रहेंगे।",
+   "expect": {"district": "kanpur", "action": "closed", "class_min": 1, "class_max": 5, "dates": ["2027-01-16"]}}
+]
