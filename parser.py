@@ -233,12 +233,27 @@ def parse(text):
 
 
 def _evidence(text, dates):
-    """The sentence of the original notice that holds the first date."""
-    sentences = re.split(r"(?<=[।.!?])\s+", text.strip())
-    for s in sentences:
-        if re.search(r"\d", s.translate(_DEV)) and (dates and re.search(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}", s.translate(_DEV))):
-            return s.strip()
-    return sentences[0].strip() if sentences else ""
+    """The part of the original notice that holds the closure dates, without the letterhead
+    (office name, letter number, issue date) that photo reading often joins onto it."""
+    keep = {d[0] for d in dates}
+    parts = [p for p in re.split(r"(?<=[।!?])\s+|(?<=\.)\s+(?=\D)", text.strip()) if p.strip()]
+    pick = next((p for p in parts if {d[0] for d in find_dates(normalise(p))} & keep), parts[0] if parts else "")
+    lines = [ln for ln in pick.splitlines() if ln.strip()]
+    while len(lines) > 1:
+        first = normalise(lines[0])
+        found = {d[0] for d in find_dates(first)}
+        if re.search(_ISSUE, first) or len(first) < 30 or (found and not found & keep):
+            lines.pop(0)
+        else:
+            break
+    out = " ".join(ln.strip() for ln in lines)
+    # still a letterhead in front on one line? start at the last header date before a kept date
+    t = normalise(out)
+    ds = find_dates(t)
+    for d in ds:
+        if d[0] not in keep and any(o[0] in keep and o[1] > d[1] for o in ds):
+            out = out[d[2]:].lstrip(" ।.:,-")
+    return out.strip()
 
 
 def decide(p, district, cls, day):
