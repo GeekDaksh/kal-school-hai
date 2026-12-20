@@ -1,0 +1,143 @@
+// All words on the page, in English and Hindi. Same keys in both.
+export type Lang = "en" | "hi";
+
+export const T = {
+  en: {
+    title: "Kal School Hai?",
+    titleAlt: "कल स्कूल है?",
+    lede: "Got a school closure order on WhatsApp? Add it here. We tell you if your child's class has school on your date, and mark the line of the order that decides it.",
+    notice: "The order",
+    photo: "Photo",
+    paste: "Paste text",
+    drop: "Choose the order's photo",
+    dropHint: "Photo or screenshot, Hindi or English. It is read on your phone and never uploaded.",
+    pastePh: "Paste the order's text here (Hindi or English)",
+    child: "Your child",
+    district: "District",
+    cls: "Class",
+    nursery: "Nursery / KG",
+    classN: (n: number) => `Class ${n}`,
+    date: "Date",
+    check: "Check the order",
+    reading: (p: number) => `Reading the photo… ${p}%`,
+    checking: "Checking…",
+    needPhoto: "Choose the order's photo first, or switch to Paste text.",
+    needText: "Paste the order's text first.",
+    tooBig: "That photo is too big. Use one under 20 MB.",
+    noText: "No text found in this photo. Try a sharper photo, or paste the text.",
+    readFail: "Could not read this photo. Try a sharper photo, or paste the text.",
+    netFail: "Could not reach the server. Check your internet and try again.",
+    forLine: (c: string, d: string, date: string) => `For ${c}, ${d}, on ${date}`,
+    v: {
+      CLOSED: "No school",
+      TIMING: "School is open, timing changed",
+      NOT_COVERED: "This order does not close your child's school",
+      NOT_SURE: "Not sure",
+    },
+    proof: "The line that decides it",
+    found: { district: "District", classes: "Classes", dates: "Dates", order: "Order", closed: "closed", timing: "timing changed", until: "until", from: "from" },
+    fixNumbers: "We read your photo on your phone. If a date or class above looks wrong, open Paste text, correct it and check again.",
+    checks: (n: number) => (n === 1 ? "1 check of this order so far" : `${n} checks of this order so far`),
+    right: "Was this answer right?",
+    yes: "Yes",
+    no: "No",
+    whatWrong: "What was wrong? (optional)",
+    send: "Send",
+    thanks: "Thank you.",
+    thanksFix: "Thank you. We saved this order so we can fix the mistake.",
+    fbFail: "Could not save that right now.",
+    howTitle: "How it works",
+    how: [
+      "Your phone reads the photo (Tesseract, Hindi and English). The photo stays on your phone.",
+      "Only the text goes to AWS Lambda, which finds the district, the classes, the dates, and whether school is closed or the timing changed.",
+      "It compares that with your child's class and date, and shows the exact line it used.",
+    ],
+    resultsTitle: "How often it is right",
+    results: "On 25 orders it had never seen, it got 22 fully right (88%): district, classes, closed or timing, and every date. Each test was run once, before any fixes.",
+    limitsTitle: "What it cannot do",
+    limits: [
+      "It cannot tell if an order is genuine. Check your district's official website.",
+      "A blurry photo can be misread. That is why it shows the line it used.",
+      "If the order is for another district, or its dates are far from yours, it says Not sure.",
+    ],
+    footer: "Runs on AWS Lambda and Amazon DynamoDB. We keep only a count of checks per order and feedback you choose to send.",
+    code: "Code and tests on GitHub",
+    lang: "हिंदी",
+  },
+  hi: {
+    title: "कल स्कूल है?",
+    titleAlt: "Kal School Hai?",
+    lede: "WhatsApp पर स्कूल बंद होने का आदेश आया है? उसे यहाँ डालें। हम बताएँगे कि आपके बच्चे की कक्षा का स्कूल उस दिन है या नहीं, और आदेश की वह पंक्ति दिखाएँगे जिससे यह तय होता है।",
+    notice: "आदेश",
+    photo: "फ़ोटो",
+    paste: "टेक्स्ट चिपकाएँ",
+    drop: "आदेश की फ़ोटो चुनें",
+    dropHint: "फ़ोटो या स्क्रीनशॉट, हिंदी या अंग्रेज़ी। फ़ोटो आपके फ़ोन पर ही पढ़ी जाती है, कहीं भेजी नहीं जाती।",
+    pastePh: "आदेश का टेक्स्ट यहाँ चिपकाएँ (हिंदी या अंग्रेज़ी)",
+    child: "आपका बच्चा",
+    district: "ज़िला",
+    cls: "कक्षा",
+    nursery: "नर्सरी / केजी",
+    classN: (n: number) => `कक्षा ${n}`,
+    date: "तारीख़",
+    check: "आदेश जाँचें",
+    reading: (p: number) => `फ़ोटो पढ़ी जा रही है… ${p}%`,
+    checking: "जाँच हो रही है…",
+    needPhoto: "पहले आदेश की फ़ोटो चुनें, या टेक्स्ट चिपकाएँ।",
+    needText: "पहले आदेश का टेक्स्ट चिपकाएँ।",
+    tooBig: "फ़ोटो बहुत बड़ी है। 20 MB से छोटी फ़ोटो लें।",
+    noText: "इस फ़ोटो में कोई टेक्स्ट नहीं मिला। साफ़ फ़ोटो लें, या टेक्स्ट चिपकाएँ।",
+    readFail: "यह फ़ोटो पढ़ी नहीं जा सकी। साफ़ फ़ोटो लें, या टेक्स्ट चिपकाएँ।",
+    netFail: "सर्वर से जुड़ नहीं पाए। इंटरनेट देखें और फिर कोशिश करें।",
+    forLine: (c: string, d: string, date: string) => `${c}, ${d}, ${date} के लिए`,
+    v: {
+      CLOSED: "स्कूल बंद है",
+      TIMING: "स्कूल खुला है, समय बदला है",
+      NOT_COVERED: "यह आदेश आपके बच्चे का स्कूल बंद नहीं करता",
+      NOT_SURE: "पक्का नहीं कह सकते",
+    },
+    proof: "वह पंक्ति जिससे यह तय हुआ",
+    found: { district: "ज़िला", classes: "कक्षाएँ", dates: "तारीख़ें", order: "आदेश", closed: "बंद", timing: "समय बदला", until: "तक", from: "से" },
+    fixNumbers: "फ़ोटो आपके फ़ोन पर पढ़ी गई है। अगर ऊपर कोई तारीख़ या कक्षा ग़लत लगे, तो टेक्स्ट चिपकाएँ खोलें, ठीक करें और फिर जाँचें।",
+    checks: (n: number) => `इस आदेश की अब तक ${n} बार जाँच हुई`,
+    right: "क्या यह जवाब सही था?",
+    yes: "हाँ",
+    no: "नहीं",
+    whatWrong: "क्या ग़लत था? (वैकल्पिक)",
+    send: "भेजें",
+    thanks: "धन्यवाद।",
+    thanksFix: "धन्यवाद। हमने यह आदेश सहेज लिया है ताकि ग़लती ठीक कर सकें।",
+    fbFail: "अभी सहेजा नहीं जा सका।",
+    howTitle: "यह कैसे काम करता है",
+    how: [
+      "आपका फ़ोन फ़ोटो पढ़ता है (Tesseract, हिंदी और अंग्रेज़ी)। फ़ोटो आपके फ़ोन पर ही रहती है।",
+      "सिर्फ़ टेक्स्ट AWS Lambda पर जाता है, जो ज़िला, कक्षाएँ, तारीख़ें और स्कूल बंद है या समय बदला है, यह पहचानता है।",
+      "फिर यह आपके बच्चे की कक्षा और तारीख़ से मिलाता है, और वही पंक्ति दिखाता है जिसका इस्तेमाल हुआ।",
+    ],
+    resultsTitle: "यह कितनी बार सही है",
+    results: "25 ऐसे आदेशों पर जो इसने पहले नहीं देखे थे, 22 पूरी तरह सही निकले (88%): ज़िला, कक्षाएँ, बंद या समय, और हर तारीख़। हर जाँच एक बार, सुधार से पहले की गई।",
+    limitsTitle: "यह क्या नहीं कर सकता",
+    limits: [
+      "यह नहीं बता सकता कि आदेश असली है या नहीं। अपने ज़िले की आधिकारिक वेबसाइट देखें।",
+      "धुंधली फ़ोटो ग़लत पढ़ी जा सकती है। इसीलिए यह इस्तेमाल की गई पंक्ति दिखाता है।",
+      "अगर आदेश किसी और ज़िले का हो, या उसकी तारीख़ें आपकी तारीख़ से बहुत दूर हों, तो यह 'पक्का नहीं' कहता है।",
+    ],
+    footer: "AWS Lambda और Amazon DynamoDB पर चलता है। हम हर आदेश की जाँच की गिनती और आपकी भेजी गई राय ही रखते हैं।",
+    code: "GitHub पर कोड और टेस्ट",
+    lang: "English",
+  },
+};
+
+// The server explains NOT_SURE / NOT_COVERED in English. Hindi versions of each reason.
+export function reasonHi(r: string): string {
+  if (r.startsWith("Could not find")) return "इस आदेश में तारीख़ के साथ साफ़ बंदी या समय-बदलाव नहीं मिला।";
+  if (r.startsWith("This notice looks like it is for")) return "यह आदेश किसी और ज़िले का लगता है।";
+  if (r.startsWith("This notice does not include")) return "इस आदेश में आपके बच्चे की कक्षा शामिल नहीं है।";
+  if (r.startsWith("The dates in this notice are far")) return "आदेश की तारीख़ें आपकी तारीख़ से बहुत दूर हैं। आदेश की संख्याएँ जाँचें।";
+  if (r.startsWith("This notice has expired")) return "यह आदेश उस तारीख़ तक ख़त्म हो चुका है।";
+  if (r.startsWith("This notice does not cover")) return "यह आदेश उस तारीख़ पर लागू नहीं है।";
+  if (r.startsWith("The notice covers this date, but the classes")) return "आदेश इस तारीख़ पर लागू है, पर कक्षाएँ साफ़ नहीं हैं। स्कूल से पूछें।";
+  if (r.startsWith("School is closed")) return "उस दिन आपके बच्चे की कक्षा का स्कूल बंद है।";
+  if (r.startsWith("School is open with changed timing")) return "स्कूल खुला है, समय बदला है" + (r.includes(":") ? ": " + r.split(": ")[1].replace(/\.$/, "") : "") + "।";
+  return r;
+}
