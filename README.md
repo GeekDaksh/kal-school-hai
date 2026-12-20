@@ -48,6 +48,17 @@ Parent's phone                                AWS (ap-south-1, Mumbai)
   misread number and check again.
 * The app cannot prove a notice is genuine and says so. Parents are pointed to the district website.
 
+### Trust check (is this forwarded order changed, old, or not for you?)
+`trust.py` looks for warning signs. Every sign is a plain rule:
+
+| Level | Sign |
+|---|---|
+| RED | letter date in the future; letter dated after the closure ended; a weekday that does not match its date; a date that does not exist (31.11); letter year 2+ years before the closure; closure ending before it starts or longer than 60 days |
+| AMBER | order already over; no office name and no letter number; a different district; an open-ended order that started over 2 months ago |
+| GREEN | "No warning signs found". Never "genuine". |
+
+Every answer also says how sure it is (Sure / Fairly sure / Not sure) and why: district not named, classes unclear, photo hard to read (Tesseract confidence), or a warning sign.
+
 ## Results
 
 A notice counts as correct only if **all** of these are right: district, closed/timing,
@@ -75,6 +86,25 @@ python run_eval.py            # all sets
 python run_eval.py test_blind2.json
 ```
 
+### Trust check results
+Pass marks were written before the rules ([GATES.md](GATES.md)). Tampered copies of every notice were made by `trust_eval.py`
+(future letter date, letter after closure, wrong weekday, old letter year, impossible date, whole order moved back a year).
+Held-out split, first run ([trust_test_first_run.txt](trust_test_first_run.txt)):
+
+| Check | Result | 95% range |
+|---|---|---|
+| Tampered copies flagged RED | 119/119 | 97–100% |
+| Old orders (moved back a year) flagged | 24/25 | 80–99% |
+| Clean orders wrongly flagged RED | 0/25 | 0–13% |
+| Real-world break tests (`trust_break.py`) | 13/13 | |
+
+Limit: the tampered copies come from our own script. A careful forger who keeps every date consistent passes as "No warning signs found".
+
+```
+python trust_eval.py test
+python trust_break.py
+```
+
 ## What we tried and why we changed course
 * **Amazon Bedrock (Nova Lite):** our new account had 0 tokens/minute on every model
   ("Operation not allowed"). New accounts are often held back from Bedrock.
@@ -88,7 +118,7 @@ python run_eval.py test_blind2.json
 ## Deploy your own
 1. Create a Lambda function (Python 3.12+), handler `lambda_function.lambda_handler`,
    memory 512 MB, timeout 30 s, function URL with auth `NONE`.
-2. Upload `lambda_function.py`, `parser.py`, `index.html` as a zip.
+2. Upload `lambda_function.py`, `parser.py`, `trust.py`, `index.html` as a zip.
 3. Create a DynamoDB table `kal-school-hai` with partition key `pk` (String), and allow the
    function's role `dynamodb:UpdateItem` and `dynamodb:PutItem` on it. (Without the table the app still works; it just skips the counter.)
 
