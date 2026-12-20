@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { T, HOLIDAYS, districtName, pageTitle, reasonText, type Lang, type Verdict } from "./i18n";
+import { T, TRUST, HOLIDAYS, districtName, pageTitle, reasonText, sampleOrder, signText, type Lang, type Sign, type Verdict } from "./i18n";
 
 declare global {
   interface Window {
     DISTRICTS: string[];
-    Tesseract?: { recognize: (f: Blob, l: string, o: object) => Promise<{ data: { text: string } }> };
+    Tesseract?: { recognize: (f: Blob, l: string, o: object) => Promise<{ data: { text: string; confidence: number } }> };
   }
 }
 type Found = { district: string | null; action: string | null; timing: string | null; class_min: number | null; class_max: number | null; dates: string[]; date_kind: string | null };
-type Result = { verdict: Verdict; reason: string; notice_id: string; checks: number | null; evidence: string; read_with: string; for: { district: string; cls: number; date: string }; found: Found };
+type Trust = { level: "red" | "amber" | "green"; signs: Sign[] };
+type Certainty = { level: "high" | "medium" | "low"; why: string[]; ocr_conf: number | null };
+type Result = { trust: Trust; certainty: Certainty; verdict: Verdict; reason: string; notice_id: string; checks: number | null; evidence: string; read_with: string; for: { district: string; cls: number; date: string }; found: Found };
 
 /* ---------- dates (all local, no time zone surprises) ---------- */
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -90,6 +92,7 @@ export default function App() {
   const answerRef = useRef<HTMLElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
   const runId = useRef(0);
+  const ocrConf = useRef<number | null>(null);
 
   const districts = useMemo(() => [...window.DISTRICTS].sort((a, b) => districtName(a, lang).localeCompare(districtName(b, lang), lang)), [lang]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -100,20 +103,32 @@ export default function App() {
     const d = dateOf(s);
     setView({ y: d.getFullYear(), m: d.getMonth() });
   }
+  // One tap: fill a labelled sample order for tomorrow and check it.
+  function trySample() {
+    const tm = tomorrowIST();
+    const s = sampleOrder(lang, dateOf(tm));
+    runId.current++;
+    setRes(null); setSent("");
+    setPasting(true); setText(s.text);
+    setCls(3); setDistrict(s.district); pickDate(tm);
+    check({ text: s.text, fresh: true, cls: 3, district: s.district, date: tm });
+  }
+
   function chooseFile(f: File) {
     if (preview) URL.revokeObjectURL(preview);
     setFile(f); setFileName(f.name); setPreview(URL.createObjectURL(f));
     setError(null); setRes(null); setSent("");
   }
 
-  async function check(opts?: { text?: string; quiet?: boolean }) {
+  async function check(opts?: { text?: string; quiet?: boolean; fresh?: boolean; cls?: number; district?: string; date?: string }) {
     setError(null);
-    if (cls === null) return setError(t.needClass);
-    if (!district) return setError(t.needDistrict);
+    const cls_ = opts?.cls ?? cls, district_ = opts?.district ?? district, date_ = opts?.date ?? date;
+    if (cls_ === null) return setError(t.needClass);
+    if (!district_) return setError(t.needDistrict);
     const id = ++runId.current;
-    let body: Record<string, unknown> = { cls, district, date };
+    let body: Record<string, unknown> = { cls: cls_, district: district_, date: date_ };
     if (opts?.text) {
-      body = { ...body, text: opts.text, source: res?.read_with.startsWith("photo") ? "photo" : undefined };
+      body = { ...body, text: opts.text, ...(!opts.fresh && res?.read_with.startsWith("photo") ? { source: "photo", ocr_conf: ocrConf.current } : {}) };
     } else if (!pasting && file) {
       if (file.size > 20e6) return setError(t.tooBig);
       setBusy(t.reading(0)); setProgress(0.03);
@@ -125,7 +140,8 @@ export default function App() {
           },
         });
         if (!data.text.trim()) { setBusy(null); return setError(t.noText); }
-        body = { ...body, text: data.text, source: "photo" };
+        ocrConf.current = data.confidence;
+        body = { ...body, text: data.text, source: "photo", ocr_conf: data.confidence };
       } catch { setBusy(null); return setError(t.readFail); }
     } else {
       if (!text.trim()) return setError(t.needOrder);
@@ -287,6 +303,7 @@ export default function App() {
               <label className="sr" htmlFor="paste">{t.pastePh}</label>
               <textarea id="paste" rows={4} value={text} placeholder={t.pastePh} onChange={(e) => { setText(e.target.value); setRes(null); setSent(""); }} />
               <button type="button" className="u" onClick={() => setPasting(false)}>{t.photoInstead}</button>
+              <button type="button" className="u sample" onClick={trySample} disabled={!!busy}>{t.sample}</button>
             </>
           ) : (
             <>
@@ -299,6 +316,7 @@ export default function App() {
                 </span>
               </label>
               <button type="button" className="u" onClick={() => { setPasting(true); setRes(null); setSent(""); }}>{t.pasteInstead}</button>
+              <button type="button" className="u sample" onClick={trySample} disabled={!!busy}>{t.sample}</button>
             </>
           )}
         </div>
@@ -355,9 +373,15 @@ function Answer({ res, lang, sent, part }: { res: Result; lang: Lang; sent: stri
   const extra = res.verdict === "TIMING" && f.timing ? t.timing(f.timing) : reasonText(res.reason, lang);
 
   const k = res.notice_id + res.for.cls + res.for.date + res.for.district + lang;
+  const tr = TRUST[lang];
   const top = (
     <div className="verdict">
-      <p className="word">{word}</p>
+      {res.trust.level === "red" && <p className="banner" role="alert">{tr.banner}</p>}
+      <p className="tags">
+        <span className="word">{word}</span>
+        <span className={`pill t-${res.trust.level}`}>{tr.head[res.trust.level]}</span>
+        <span className="pill">{tr.cert[res.certainty.level]}</span>
+      </p>
       <p className="vline">{line}</p>
       {extra && <p className="why">{extra}</p>}
     </div>
@@ -383,15 +407,39 @@ function Answer({ res, lang, sent, part }: { res: Result; lang: Lang; sent: stri
       </div>
     )
   );
+  const trustBlock = (
+    <div className={`trust t-${res.trust.level}`}>
+      <h3>{tr.title}</h3>
+      <p className="lvl">{tr.head[res.trust.level]}</p>
+      {res.trust.signs.length > 0 ? (
+        <ul className="signs">
+          {res.trust.signs.map((s, i) => (
+            <li key={i} className={s.level}>{signText(s, lang)}{s.code === "R4" && <> <q>{s.data.written}</q></>}</li>
+          ))}
+        </ul>
+      ) : <p className="note">{tr.green}</p>}
+      <p className="note always">{tr.always}</p>
+    </div>
+  );
+  const certBlock = (
+    <div className="cert">
+      <h3>{tr.certTitle}</h3>
+      <p className="lvl">{tr.cert[res.certainty.level]}</p>
+      {res.certainty.why.length ? <ul className="signs">{res.certainty.why.map((w) => <li key={w}>{tr.why[w]}</li>)}</ul> : <p className="note">{tr.certAll}</p>}
+      {res.certainty.ocr_conf !== null && <p className="note">{tr.photoConf(res.certainty.ocr_conf)}</p>}
+      <p className="note">{tr.measured}</p>
+      <p className="note">{tr.stat}</p>
+    </div>
+  );
   const tail = (
     <>
       {res.checks ? <p className="note">{t.checks(res.checks)}</p> : null}
       <Feedback key={k} res={res} lang={lang} sent={sent} />
     </>
   );
-  if (part === "top") return <div className={`answer v-${res.verdict}`} key={k}>{top}</div>;
-  if (part === "rest") return <div className={`answer v-${res.verdict}`} key={k}>{entry}{proof}{tail}</div>;
-  return <div className={`answer v-${res.verdict}`} key={k}>{entry}{top}{proof}{tail}</div>;
+  if (part === "top") return <div className={`answer v-${res.verdict}`} key={k}>{top}{trustBlock}</div>;
+  if (part === "rest") return <div className={`answer v-${res.verdict}`} key={k}>{entry}{certBlock}{proof}{tail}</div>;
+  return <div className={`answer v-${res.verdict}`} key={k}>{entry}{top}{trustBlock}{certBlock}{proof}{tail}</div>;
 }
 
 function Feedback({ res, lang, sent }: { res: Result; lang: Lang; sent: string }) {

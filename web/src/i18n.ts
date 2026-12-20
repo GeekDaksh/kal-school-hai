@@ -31,6 +31,7 @@ const en = {
   photoChosen: "Order photo",
   photoChange: "Change",
   pasteInstead: "or paste the text",
+  sample: "No order? Try a sample",
   photoInstead: "or add a photo",
   pastePh: "Paste the order's text here, in Hindi or English",
   check: "Check the order",
@@ -76,7 +77,7 @@ const en = {
   thanks: "Thank you.",
   thanksFix: "Thank you. This order was saved so the mistake can be fixed.",
   fbFail: "That could not be saved right now.",
-  imprint1: "This app cannot tell if an order is genuine; check your district's website. On 25 orders it had never seen, it read 22 fully right (88%).",
+  imprint1: "The trust check looks for warning signs only; it cannot prove an order is real. Confirm on your district's website. On 25 orders it had never seen, the reader got 22 fully right (88%).",
   imprint2: "Runs on AWS Lambda and Amazon DynamoDB · Your photo stays on your phone · Team gaavwale",
   code: "Code on GitHub",
 };
@@ -101,6 +102,7 @@ const hi: typeof en = {
   photoChosen: "आदेश की फ़ोटो",
   photoChange: "बदलें",
   pasteInstead: "या टेक्स्ट चिपकाएँ",
+  sample: "आदेश नहीं है? नमूना आज़माएँ",
   photoInstead: "या फ़ोटो जोड़ें",
   pastePh: "आदेश का टेक्स्ट यहाँ चिपकाएँ, हिंदी या अंग्रेज़ी में",
   check: "आदेश जाँचें",
@@ -146,7 +148,7 @@ const hi: typeof en = {
   thanks: "धन्यवाद।",
   thanksFix: "धन्यवाद। यह आदेश सहेज लिया गया है ताकि ग़लती ठीक की जा सके।",
   fbFail: "अभी सहेजा नहीं जा सका।",
-  imprint1: "आदेश असली है या नहीं, यह ऐप नहीं बता सकता; ज़िले की वेबसाइट देखें। २५ ऐसे आदेशों में से, जो इसने पहले नहीं देखे थे, २२ पूरी तरह सही पढ़े गए (८८%)।",
+  imprint1: "भरोसे की जाँच केवल चेतावनी संकेत ढूँढती है; यह साबित नहीं कर सकती कि आदेश असली है। ज़िले की वेबसाइट पर पुष्टि करें। २५ ऐसे आदेशों में से, जो इसने पहले नहीं देखे थे, २२ पूरी तरह सही पढ़े गए (८८%)।",
   imprint2: "AWS Lambda और Amazon DynamoDB पर चलता है · फ़ोटो आपके फ़ोन पर ही रहती है · टीम गाँववाले",
   code: "GitHub पर कोड",
 };
@@ -184,4 +186,105 @@ export function reasonText(r: string, l: Lang): string {
   ];
   const m = map.find(([k]) => r.startsWith(k));
   return m ? (l === "en" ? m[1] : m[2]) : "";
+}
+
+// ---------- Trust check + certainty (numbers from GATES.md, test split) ----------
+export type Sign = { code: string; level: "red" | "amber"; data: Record<string, string> };
+const iso2d = (s: string) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const WD: Record<string, number> = {
+  sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6,
+  "रविवार": 0, "सोमवार": 1, "मंगलवार": 2, "बुधवार": 3, "गुरुवार": 4, "बृहस्पतिवार": 4, "शुक्रवार": 5, "शनिवार": 6,
+};
+const full = (s: string, l: Lang) => { const d = iso2d(s); return l === "en" ? `${d.getDate()} ${MONTH_EN[d.getMonth()]} ${d.getFullYear()}` : `${DEV(d.getDate())} ${MONTH_HI[d.getMonth()]} ${DEV(d.getFullYear())}`; };
+const yr = (s: string, l: Lang) => (l === "en" ? s.slice(0, 4) : DEV(s.slice(0, 4)));
+const dayName = (i: number, l: Lang) => (l === "en" ? DAY_EN[i] : DAY_HI[i]);
+
+export const TRUST = {
+  en: {
+    title: "Can you trust this order?",
+    head: { red: "Something looks wrong", amber: "Check before you trust it", green: "No warning signs found" },
+    banner: "Something in this order looks wrong. Read the warning below before you act on it.",
+    green: "No changed dates, wrong weekdays or old letter dates were found.",
+    always: "This check only looks for warning signs. It cannot prove an order is real. Confirm on your district's official website or with your school.",
+    stat: "In our tests it caught all 119 orders that we had changed on purpose (95% range 97–100%), and gave no false red warning on 25 unchanged orders.",
+    certTitle: "How sure is this answer?",
+    cert: { high: "Sure", medium: "Fairly sure", low: "Not sure" },
+    why: {
+      not_sure: "The order was not clear enough to answer.",
+      photo_unclear: "The photo was hard to read.",
+      trust_red: "Something in the order looks wrong.",
+      no_district: "The order does not name a district.",
+      no_classes: "The classes are not clear.",
+      photo_partly_unclear: "Parts of the photo were hard to read.",
+      trust_amber: "There is one point to check (see above).",
+    } as Record<string, string>,
+    certAll: "Every part of the order was found clearly.",
+    photoConf: (n: number) => `Photo reading quality: ${n} out of 100.`,
+    measured: "On 25 orders it had never seen, it read 22 fully right: 88% (95% range 70–96%).",
+  },
+  hi: {
+    title: "क्या इस आदेश पर भरोसा करें?",
+    head: { red: "कुछ ग़लत लगता है", amber: "भरोसा करने से पहले जाँचें", green: "कोई चेतावनी संकेत नहीं मिला" },
+    banner: "इस आदेश में कुछ ग़लत लगता है। कुछ करने से पहले नीचे दी गई चेतावनी पढ़ें।",
+    green: "बदली हुई तारीख़, ग़लत दिन या पुरानी पत्र-तारीख़ नहीं मिली।",
+    always: "यह जाँच केवल चेतावनी संकेत ढूँढती है। यह साबित नहीं कर सकती कि आदेश असली है। अपने ज़िले की आधिकारिक वेबसाइट या स्कूल से पुष्टि करें।",
+    stat: "हमारी जाँच में इसने जानबूझकर बदले गए सभी ११९ आदेश पकड़े (९५% दायरा ९७–१००%), और २५ बिना बदले आदेशों पर कोई ग़लत लाल चेतावनी नहीं दी।",
+    certTitle: "यह जवाब कितना पक्का है?",
+    cert: { high: "पक्का", medium: "काफ़ी हद तक पक्का", low: "पक्का नहीं" },
+    why: {
+      not_sure: "आदेश जवाब देने लायक साफ़ नहीं था।",
+      photo_unclear: "फ़ोटो पढ़ने में मुश्किल थी।",
+      trust_red: "आदेश में कुछ ग़लत लगता है।",
+      no_district: "आदेश में ज़िले का नाम नहीं है।",
+      no_classes: "कक्षाएँ साफ़ नहीं हैं।",
+      photo_partly_unclear: "फ़ोटो के कुछ हिस्से पढ़ने में मुश्किल थे।",
+      trust_amber: "एक बात जाँचनी है (ऊपर देखें)।",
+    } as Record<string, string>,
+    certAll: "आदेश का हर हिस्सा साफ़ मिला।",
+    photoConf: (n: number) => `फ़ोटो पढ़ने की गुणवत्ता: १०० में से ${DEV(n)}।`,
+    measured: "जो २५ आदेश इसने पहले नहीं देखे थे, उनमें से २२ इसने पूरी तरह सही पढ़े: ८८% (९५% दायरा ७०–९६%)।",
+  },
+};
+
+/** One warning sign as a sentence in the page's language. */
+export function signText(s: Sign, l: Lang): string {
+  const d = s.data;
+  const en = l === "en";
+  switch (s.code) {
+    case "R1": return en ? `The letter is dated ${full(d.letter, l)}, a day that has not come yet.` : `पत्र की तारीख़ ${full(d.letter, l)} है, जो अभी आई ही नहीं है।`;
+    case "R2": return en ? `The letter is dated ${full(d.letter, l)}, after the closure ended on ${full(d.end, l)}.` : `पत्र की तारीख़ ${full(d.letter, l)} है, जो छुट्टी ख़त्म होने (${full(d.end, l)}) के बाद की है।`;
+    case "R3": {
+      const real = dayName(iso2d(d.date).getDay(), l);
+      const said = dayName(WD[d.written] ?? 0, l);
+      return en ? `${full(d.date, l)} is a ${real}, but the order says ${said}.` : `${full(d.date, l)} को ${real} है, पर आदेश में ${said} लिखा है।`;
+    }
+    case "R4": return en ? "The order has a date that does not exist on the calendar:" : "आदेश में ऐसी तारीख़ है जो कैलेंडर में होती ही नहीं:";
+    case "R5": return en ? `The letter is from ${yr(d.letter, l)}, but the closure dates are in ${yr(d.start, l)}. Old orders are often forwarded with new dates typed in.` : `पत्र ${yr(d.letter, l)} का है, पर छुट्टी की तारीख़ें ${yr(d.start, l)} की हैं। पुराने आदेश अक्सर नई तारीख़ें डालकर भेजे जाते हैं।`;
+    case "R6": return d.end < d.start
+      ? (en ? `The closure ends (${full(d.end, l)}) before it starts (${full(d.start, l)}).` : `छुट्टी शुरू होने (${full(d.start, l)}) से पहले ही ख़त्म (${full(d.end, l)}) हो रही है।`)
+      : (en ? `The closure runs from ${full(d.start, l)} to ${full(d.end, l)}, more than 60 days.` : `छुट्टी ${full(d.start, l)} से ${full(d.end, l)} तक है, जो ${DEV(60)} दिन से ज़्यादा है।`);
+    case "A1": return en ? `This order ended on ${full(d.end, l)}. It may be an old order forwarded again.` : `यह आदेश ${full(d.end, l)} को ख़त्म हो चुका है। यह दोबारा भेजा गया पुराना आदेश हो सकता है।`;
+    case "A2": return en ? "No office name or letter number was found. Real orders show both. If you have only part of the order, look at the full order." : "कार्यालय का नाम या पत्रांक नहीं मिला। असली आदेश में दोनों होते हैं। अगर आपके पास आदेश का केवल एक हिस्सा है, तो पूरा आदेश देखें।";
+    case "A3": return en ? `This order names ${districtName(d.notice, l)}, not ${districtName(d.chosen, l)}.` : `यह आदेश ${districtName(d.notice, l)} का है, ${districtName(d.chosen, l)} का नहीं।`;
+    case "A4": return en ? `This order started on ${full(d.start, l)}, over two months ago. Check that it still applies.` : `यह आदेश ${full(d.start, l)} से लागू है, यानी दो महीने से ज़्यादा पुराना। जाँचें कि यह अब भी लागू है।`;
+  }
+  return "";
+}
+
+// ---------- Sample order (one tap). Dates are made from today, so it always works. ----------
+const dm = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+export function sampleOrder(l: Lang, tomorrow: Date): { text: string; district: string } {
+  const today = new Date(tomorrow); today.setDate(today.getDate() - 1);
+  const end = new Date(tomorrow); end.setDate(end.getDate() + 2);
+  const y = today.getFullYear();
+  if (l === "en") {
+    return {
+      district: "agra",
+      text: `SAMPLE ORDER, only for trying this app (not a real order)\nOffice of the District Magistrate, Agra\nLetter No. 88/Edu/${y} dated ${dm(today)}\nDue to the cold wave and dense fog, all schools in Agra district from Nursery to Class 8 will remain closed from ${dm(tomorrow)} to ${dm(end)}.`,
+    };
+  }
+  return {
+    district: "lucknow",
+    text: `नमूना आदेश, केवल इस ऐप को आज़माने के लिए (असली आदेश नहीं)\nकार्यालय जिलाधिकारी, लखनऊ\nपत्रांक: 88/शिक्षा/${y} दिनांक: ${dm(today)}\nशीतलहर एवं घने कोहरे के दृष्टिगत जनपद लखनऊ के समस्त विद्यालयों में नर्सरी से कक्षा 8 तक का शिक्षण कार्य दिनांक ${dm(tomorrow)} से ${dm(end)} तक स्थगित रहेगा।`,
+  };
 }

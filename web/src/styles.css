@@ -61,6 +61,7 @@ h1 { font-size: clamp(3.4rem, 11vw, 8.6rem); line-height: 1.05; font-weight: 800
 .clip { width: 14px; height: 24px; border: 2px solid var(--ink); border-radius: 7px; flex: none; position: relative; }
 .clip::after { content: ""; position: absolute; left: 3px; right: 3px; top: 5px; bottom: -2px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; }
 .u { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 4px; color: var(--ink); font-weight: 700; min-height: 44px; }
+.u.sample { color: var(--red); }
 .attach textarea { width: 100%; border: 1.5px solid var(--ink); padding: 10px 12px; resize: vertical; border-radius: 0; font-size: 15px; }
 .check { position: relative; grid-column: 2; grid-row: 1 / span 2; align-self: start; min-width: 200px; min-height: 72px; border: 0; background: var(--ink); color: #fff;
   font-weight: 800; font-size: 1.2rem; padding: 12px 24px; overflow: hidden; transition: background-color 150ms var(--ease); }
@@ -125,6 +126,21 @@ blockquote { margin: 0; font-family: "Deva", "Open Sans", sans-serif; font-size:
 
 .imprint { margin-top: 18px; padding-top: 10px; border-top: 3px solid var(--ink); display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
 .imprint a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
+
+/* tags, trust check, certainty */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tags .word { margin: 0; }
+.pill { display: inline-block; padding: 2px 8px; border: 1.5px solid var(--ink); font-size: 13px; font-weight: 800; }
+.pill.t-red { background: var(--red); border-color: var(--red); color: #fff; }
+.banner { background: var(--red); color: #fff; font-weight: 800; padding: 10px 12px; margin-bottom: 10px; }
+.trust, .cert { padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.trust h3, .cert h3 { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.lvl { font-size: 20px; font-weight: 800; }
+.trust.t-red .lvl { color: var(--red); }
+.signs { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.signs li.red { color: var(--red); font-weight: 700; }
+.signs q { font-weight: 800; }
+.always { font-weight: 600; color: var(--ink); }
 
 /* details fold (phone) */
 summary.srch { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; cursor: pointer; color: var(--ink); font-size: 15px; }
