@@ -1,5 +1,7 @@
 # Kal School Hai? · कल स्कूल है?
 
+**Demo video:** https://youtu.be/TcxllEXq9MQ
+
 **Live:** https://3c7rhtbruoieftlbpaxlwl3zdi0wplgx.lambda-url.ap-south-1.on.aws/
 
 Every winter, North Indian districts close schools for cold waves and fog. The orders come

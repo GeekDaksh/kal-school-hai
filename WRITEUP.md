@@ -2,6 +2,7 @@
 
 **Live:** https://3c7rhtbruoieftlbpaxlwl3zdi0wplgx.lambda-url.ap-south-1.on.aws/
 **Repo:** https://github.com/GeekDaksh/kal-school-hai
+**Demo video (2:26):** https://youtu.be/TcxllEXq9MQ
 **Team:** gaavwale (Daksh Patil, Lubhana Mutha)
 
 ## Why this, and why winter
@@ -37,6 +38,7 @@ child**, or **Not sure**. The app also shows the exact line of the notice that p
   found", and always tells the parent to confirm on the district website or with the school.
 * **How sure:** every answer is marked Sure / Fairly sure / Not sure, with the reasons
   (district not named, classes unclear, photo hard to read, a warning sign).
+* **No order to hand?** "Try a sample" fills a clearly labelled sample order (English or Hindi), dated from today, and checks it.
 * Parents can say 👍/👎. Wrong answers are saved with the notice text so we can fix the rule.
 
 **Accuracy (reader):** on 25 notices the rules had never seen, **22/25 (88%, 95% range 70–96%)**
