@@ -4,6 +4,14 @@
 **Repo:** https://github.com/GeekDaksh/kal-school-hai
 **Team:** gaavwale (Daksh Patil, Lubhana Mutha)
 
+## Why this, and why winter
+This is our own winter idea, not one of the six suggested ones (the brief says "bring a winter
+idea of your own"). School closures for cold waves and fog only happen in winter, and so does
+the flood of forwarded closure orders. Fake and old orders go viral every season: a fake DM
+order in Pithoragarh (2022), a fake Collector's cold-wave order in Mungeli, a fake weather
+closure in Shimla. News sites now tell parents to treat every forwarded "holiday" PDF as
+unverified until they match it to an official district order.
+
 ## The problem
 Every winter, district magistrates across North India close schools for cold waves and fog.
 This week alone, Bareilly, Lakhimpur Kheri and Sitapur closed schools, each for different
@@ -20,10 +28,30 @@ child**, or **Not sure**. The app also shows the exact line of the notice that p
 * The photo is read **on the parent's phone** with Tesseract.js (Hindi + English). The photo never leaves the phone.
 * A rule engine reads district, classes (nursery = 0 … 12), dates, ranges, "till" dates and timing changes in Hindi and English.
 * Safety first: another district, an old notice, a misread number or unclear classes all give **Not sure**, never a wrong yes or no.
+* **Trust check:** the app looks for signs that a forwarded order was changed, is old, or is
+  for somewhere else. RED signs: a letter date in the future, a letter dated after the closure
+  ended, a weekday that does not match its date, a date that does not exist (31.11), a letter
+  year two or more years before the closure, an impossible closure length. AMBER signs: the
+  order is already over, no office name or letter number, a different district, an open-ended
+  order that started over two months ago. It never says "genuine". It says "no warning signs
+  found", and always tells the parent to confirm on the district website or with the school.
+* **How sure:** every answer is marked Sure / Fairly sure / Not sure, with the reasons
+  (district not named, classes unclear, photo hard to read, a warning sign).
 * Parents can say 👍/👎. Wrong answers are saved with the notice text so we can fix the rule.
 
-**Accuracy:** on 25 notices the rules had never seen, **22/25 (88%)** were fully correct.
-That means district, closed/timing, classes and every date all right. Each set was run once.
+**Accuracy (reader):** on 25 notices the rules had never seen, **22/25 (88%, 95% range 70–96%)**
+were fully correct: district, closed/timing, classes and every date. Each set was run once.
+
+**Trust check (GATES.md):** pass marks were written before the rules. We made tampered copies of
+every test notice (future letter date, letter after closure, wrong weekday, old letter year,
+impossible date, whole order moved back a year). On the held-out split, first run:
+119/119 tampered copies flagged RED (95% range 97–100%), 24/25 old orders flagged (96%,
+range 80–99%), and 0/25 clean notices flagged RED (range 0–13%). 13 real-world break tests
+(weekday ranges, extension orders, same-day letters) also pass.
+
+**Honest limits:** our test notices are written by us, modelled on real orders, and the tampered
+copies come from our own script. A careful forger who keeps every date consistent will pass
+as "no warning signs found". That is why the page never says "genuine".
 
 ## Where AWS fits
 * **AWS Lambda** (Mumbai, function URL): serves the page and makes every decision.

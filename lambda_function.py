@@ -20,6 +20,7 @@ from datetime import date, timedelta, timezone, datetime
 import boto3
 
 from parser import DISTRICTS, decide, normalise, parse
+from trust import check_trust
 
 TABLE = os.environ.get("TABLE", "kal-school-hai")
 _table = None
@@ -58,6 +59,31 @@ def reply(status, body, ctype="application/json"):
     }
 
 
+def certainty(p, verdict, trust, ocr_conf):
+    """How sure the app is about its reading. Plain rules, not a probability:
+    high   = every field found, text read clearly, no red warning sign
+    medium = one thing is weaker (district not named, photo partly unclear, amber sign)
+    low    = the answer is 'not sure', the photo was hard to read, or a red warning sign"""
+    why = []
+    if verdict == "NOT_SURE":
+        why.append("not_sure")
+    if ocr_conf is not None and ocr_conf < 55:
+        why.append("photo_unclear")
+    if trust["level"] == "red":
+        why.append("trust_red")
+    if why:
+        return "low", why
+    if not p["district"]:
+        why.append("no_district")
+    if p["class_min"] is None:
+        why.append("no_classes")
+    if ocr_conf is not None and ocr_conf < 75:
+        why.append("photo_partly_unclear")
+    if trust["level"] == "amber":
+        why.append("trust_amber")
+    return ("medium" if why else "high"), why
+
+
 def check(req):
     district = (req.get("district") or "").strip().lower() or None
     try:
@@ -75,8 +101,16 @@ def check(req):
     if len(text) > 20000:
         text = text[:20000]
 
+    try:
+        ocr_conf = float(req["ocr_conf"]) if req.get("ocr_conf") is not None and req.get("source") == "photo" else None
+    except (TypeError, ValueError):
+        ocr_conf = None
+    today = datetime.now(IST).date()
+
     p = parse(text)
     verdict, reason = decide(p, district, cls, day)
+    trust = check_trust(text, district, today)
+    level, why = certainty(p, verdict, trust, ocr_conf)
     nid, checks = count_check(text, verdict)
     return reply(200, {
         "notice_id": nid,
@@ -87,6 +121,9 @@ def check(req):
         "found": {k: p[k] for k in ("district", "action", "timing", "class_min", "class_max", "dates", "date_kind")},
         "evidence": p["evidence"],
         "read_with": source,
+        "trust": trust,
+        "certainty": {"level": level, "why": why, "ocr_conf": round(ocr_conf) if ocr_conf is not None else None},
+        "today": today.isoformat(),
         "text_preview": text[:600],
     })
 

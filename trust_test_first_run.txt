@@ -1,0 +1,23 @@
+  clean amber ft-02: ['A2']
+  clean amber ft-03: ['A2']
+  clean amber ft-05: ['A2']
+  clean amber ft-07: ['A2']
+  clean amber ft-09: ['A2']
+  clean amber ft-11: ['A2']
+  clean amber ft-12: ['A2']
+  clean amber ft-13: ['A2']
+  clean amber ft-15: ['A2']
+  clean amber b2-03: ['A2']
+  clean amber b2-05: ['A2']
+MISS T6 b2-07: level=green []
+
+== test split ==
+T1: caught 25/25 = 100%  (95% range 87%-100%)
+T2: caught 25/25 = 100%  (95% range 87%-100%)
+T3: caught 22/22 = 100%  (95% range 85%-100%)
+T4: caught 25/25 = 100%  (95% range 87%-100%)
+T5: caught 22/22 = 100%  (95% range 85%-100%)
+T6: caught 24/25 = 96%  (95% range 80%-99%)
+T1-T5 together: 119/119 = 100%  (95% range 97%-100%)
+Clean notices flagged RED: 0/25 = 0%  (95% range 0%-13%)
+Clean notices flagged AMBER: 11/25 = 44%  (95% range 27%-63%)
