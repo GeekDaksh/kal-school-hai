@@ -14,6 +14,8 @@ Kal School Hai? answers that question for one child, from one notice:
 3. They get one answer: **No school**, **Open with new timing**, **This notice doesn't apply to your child**, or **Not sure**,
    plus the exact line of the notice that proves it.
 
+**No order to hand?** Tap **"No order? Try a sample"** on the page. It fills a clearly labelled sample order (English in English mode, Hindi in Hindi mode), dated from today, and checks it.
+
 Built for **WeMakeDevs Winter Hacks 2026** (Bharat Builds Tour) by team **gaavwale**.
 
 ## How it works
